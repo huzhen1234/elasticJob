@@ -1,0 +1,26 @@
+server:
+  port: 8080
+
+elasticjob:
+  reg-center:
+    server-lists: 192.168.1.182:2181,192.168.1.182:2182,192.168.1.182:2183   # 替换为你的ZK集群地址
+    namespace: elasticjob-demo-namespace       # 命名空间（隔离用）
+  jobs:
+
+    mySimpleJob: # 简单任务
+      elasticJobClass: com.hutu.elasticjob.job.MySimpleJob
+      cron: "0/10 * * * * ?"     # 每10秒执行一次
+      sharding-total-count: 2    # 分片总数
+      sharding-item-parameters: "0=Beijing,1=Shanghai"
+      overwrite: true
+      failover:  true # 故障转移
+# log为 [MySimpleJob] 执行分片: 1, 参数: Shanghai, 时间: 1770542960083
+
+    myDataflowJob: # 数据流任务
+      elasticJobClass: com.hutu.elasticjob.job.MyDataflowJob
+      cron: "0/2 * * * * ?"     # 每15秒执行一次
+      sharding-total-count: 2
+      props:
+        # 可选：自定义参数
+        batch.size: 10
+      overwrite: true
